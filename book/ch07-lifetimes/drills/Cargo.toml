@@ -1,0 +1,7 @@
+# Chapter 7 drills. Run one at a time:
+#   cargo test -p ch07-drills --test d01_elision
+[package]
+name = "ch07-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false

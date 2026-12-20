@@ -1,0 +1,34 @@
+---
+source: book/ch12-testing/solutions/drift/tests/snapshots.rs
+expression: screen(&app)
+---
+ F2 Bridge │ F3 Map │ F4 Market │ F5 Fleet                                 tick 2 · paused · 940 cr
+┌ Systems · tick 2 · scarcity pricing ───────────┐┌ Ships · Captain · 940 cr ──────────────────────┐
+│Sol  (0, 0) Industrial                          ││▶ SHIP-0001 Kestrel                             │
+│  stock: Water:200@6 Fuel:2@121 Machinery:61@170││    → Vega (3t) · hold 10/40t                   │
+│Kepler  (-4, 3) Agricultural                    ││  SHIP-0002 Wren                                │
+│  stock: Food:258@11 Water:142@8                ││    docked at Kepler · hold 0/10t               │
+│V┌ Help · F1 or Esc to close ───────────────────────────────────────────────────────────────────┐ │
+│ │global keys                     typing keys                    browsing keys                  │─┘
+│B│quit          ctrl+c            cursor-left   left             confirm-quit  q                │─┐
+│ │cancel        esc               cursor-right  right            help          ?                │ │
+│P│submit        enter             home          home             screen-bridge 1                │ │
+│ │help          f1                end           end              screen-map    2                │ │
+│A│focus-next    tab               backspace     backspace        screen-market 3                │ │
+│ │focus-prev    backtab           delete        delete           screen-fleet  4                │ │
+│T│screen-bridge f2                history-prev  up               select-prev   k, up            │ │
+│ │screen-map    f3                history-next  down             select-next   down, j          │ │
+│ │screen-market f4                                               buy           b                │ │
+│ │screen-fleet  f5                                               sell          s                │ │
+└─│scroll-up     pageup                                           home          home             │─┘
+ e│scroll-down   pagedown                                         end           end              │
+┌ │                                                                                              │─┐
+│B│                                                                                              │ │
+│>│Rebind keys in keys.conf: `<context> <key> <action>`, one per line.                           │ │
+│D└──────────────────────────────────────────────────────────────────────────────────────────────┘ │
+│> wait 2                                                                                          │
+│Tick 2                                                                                            │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Command · Tab: screen · F1: help ────────────────────────────────────────────────────────────────┐
+│>                                                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘

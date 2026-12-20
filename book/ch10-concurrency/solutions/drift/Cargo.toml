@@ -1,0 +1,19 @@
+# Reference Drift as of the end of Chapter 10. Its library is called
+# `drift_ref_ch10` so it never clashes with your `drift` crate.
+# The acceptance tests run against it from the milestone crate:
+#   cargo test -p ch10-milestone
+#   cargo run  -p drift-ref-ch10
+[package]
+name = "drift-ref-ch10"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ratatui.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+libsql.workspace = true
+tokio.workspace = true

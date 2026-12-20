@@ -1,0 +1,10 @@
+# Chapter 10 drills. Run one at a time:
+#   cargo test -p ch10-drills --test d01_threads
+[package]
+name = "ch10-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { workspace = true, features = ["test-util"] }

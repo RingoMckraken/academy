@@ -1,0 +1,51 @@
+# The galaxy Drift starts in. Edit it, or copy it and run
+#   cargo run -- my.galaxy
+#
+# Systems are numbered in the order they appear, from 1. So are ships.
+
+system Sol {
+    at 0 0
+    economy Industrial
+    stock Machinery 60
+    stock Electronics 25
+    stock Water 200
+}
+
+system Kepler {
+    at -4 3
+    economy Agricultural
+    stock Food 300
+    stock Water 120
+}
+
+system Vega {
+    at 6 8
+    economy HighTech
+    stock Electronics 80
+    stock Medicine 40
+}
+
+system Barnard {
+    at 9 -5
+    economy Mining
+    stock Ore 400
+    stock Fuel 150
+}
+
+# Jump lanes are two-way. Chapter 9 routes ships along them.
+lane Sol Kepler
+lane Sol Vega
+lane Sol Barnard
+lane Vega Barnard
+
+ship Kestrel {
+    class Freighter
+    docked Sol
+}
+
+ship Wren {
+    class Shuttle
+    docked Kepler
+}
+
+player "Captain" credits 1000

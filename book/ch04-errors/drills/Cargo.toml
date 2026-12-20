@@ -1,0 +1,11 @@
+# Chapter 4 drills. Run one at a time:
+#   cargo test -p ch04-drills --test d01_by_hand
+[package]
+name = "ch04-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+thiserror.workspace = true
+anyhow.workspace = true

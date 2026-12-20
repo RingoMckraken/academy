@@ -1,0 +1,11 @@
+---
+source: book/ch13-performance/solutions/drift/tests/snapshots.rs
+expression: journal.to_text()
+---
+drift-journal 1
+at 0 ship 1: buy 10 water
+at 0 ship 1: go vega
+at 6 ship 1: sell all water
+at 6 ship 2: buy 5 food
+at 6 ship 2: go sol
+end 10

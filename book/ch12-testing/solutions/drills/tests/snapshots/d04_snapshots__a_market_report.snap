@@ -1,0 +1,8 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+expression: market_report(&changes)
+---
+Ore: 0 -> 10 (new)
+Fuel: 120 -> 150 (+25.0%)
+Food: 60 -> 54 (-10.0%)
+Water: 30 -> 30 (+0.0%)

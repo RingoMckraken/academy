@@ -1,0 +1,82 @@
+---
+source: book/ch14-extra-mile/solutions/drift/tests/snapshots.rs
+expression: app.world().dump()
+---
+tick 10
+player Captain 1,115 cr
+pricing scarcity
+system 1 Sol (0, 0) Industrial stock Water=156 Fuel=10 Machinery=100 Electronics=27
+system 2 Kepler (-4, 3) Agricultural stock Food=385 Water=132
+system 3 Vega (6, 8) HighTech stock Water=10 Electronics=113 Medicine=52 Luxuries=10
+system 4 Barnard (9, -5) Mining stock Ore=472 Fuel=198
+system 5 Proxima (-9, 9) Frontier stock Fuel=16
+system 6 Altair (15, 4) Industrial stock Fuel=10 Machinery=75
+system 7 Tau (3, -13) Agricultural stock Food=355 Water=106
+lane Sol Kepler
+lane Sol Vega
+lane Sol Barnard
+lane Kepler Proxima
+lane Kepler Tau
+lane Vega Barnard
+lane Vega Proxima
+lane Vega Altair
+lane Barnard Altair
+lane Barnard Tau
+ship 1 Kestrel Freighter docked Vega route [] cargo
+ship 2 Wren Shuttle docked Sol route [] cargo Food=5
+history Sol Electronics 368 368 368 368 368 368 368 368 368 368
+history Sol Food 63 63 63 63 63 63 63 63 63 63
+history Sol Fuel 124 121 119 117 115 113 111 109 107 105
+history Sol Luxuries 788 788 788 788 788 788 788 788 788 788
+history Sol Machinery 154 150 147 143 140 137 134 131 129 126
+history Sol Medicine 284 284 284 284 284 284 284 284 284 284
+history Sol Ore 110 110 110 110 110 110 110 110 110 110
+history Sol Water 7 7 7 7 7 7 7 8 8 8
+history Kepler Electronics 567 567 567 567 567 567 567 567 567 567
+history Kepler Food 11 11 11 11 11 11 11 11 11 11
+history Kepler Fuel 126 126 126 126 126 126 126 126 126 126
+history Kepler Luxuries 788 788 788 788 788 788 788 788 788 788
+history Kepler Machinery 378 378 378 378 378 378 378 378 378 378
+history Kepler Medicine 284 284 284 284 284 284 284 284 284 284
+history Kepler Ore 110 110 110 110 110 110 110 110 110 110
+history Kepler Water 10 9 9 9 9 9 9 9 9 9
+history Vega Electronics 196 193 190 188 185 183 181 178 176 174
+history Vega Food 63 63 63 63 63 63 63 63 63 63
+history Vega Fuel 126 126 126 126 126 126 126 126 126 126
+history Vega Luxuries 772 757 743 729 716 703 691 679 667 656
+history Vega Machinery 378 378 378 378 378 378 378 378 378 378
+history Vega Medicine 152 151 149 148 146 145 143 142 140 139
+history Vega Ore 110 110 110 110 110 110 110 110 110 110
+history Vega Water 32 32 32 32 32 32 26 26 26 26
+history Barnard Electronics 567 567 567 567 567 567 567 567 567 567
+history Barnard Food 63 63 63 63 63 63 63 63 63 63
+history Barnard Fuel 27 27 27 27 26 26 26 26 26 25
+history Barnard Luxuries 788 788 788 788 788 788 788 788 788 788
+history Barnard Machinery 378 378 378 378 378 378 378 378 378 378
+history Barnard Medicine 284 284 284 284 284 284 284 284 284 284
+history Barnard Ore 18 18 18 18 18 18 18 18 18 18
+history Barnard Water 32 32 32 32 32 32 32 32 32 32
+history Proxima Electronics 567 567 567 567 567 567 567 567 567 567
+history Proxima Food 63 63 63 63 63 63 63 63 63 63
+history Proxima Fuel 95 95 95 95 95 95 95 95 95 95
+history Proxima Luxuries 788 788 788 788 788 788 788 788 788 788
+history Proxima Machinery 378 378 378 378 378 378 378 378 378 378
+history Proxima Medicine 284 284 284 284 284 284 284 284 284 284
+history Proxima Ore 110 110 110 110 110 110 110 110 110 110
+history Proxima Water 32 32 32 32 32 32 32 32 32 32
+history Altair Electronics 567 567 567 567 567 567 567 567 567 567
+history Altair Food 63 63 63 63 63 63 63 63 63 63
+history Altair Fuel 124 121 119 117 115 113 111 109 107 105
+history Altair Luxuries 788 788 788 788 788 788 788 788 788 788
+history Altair Machinery 193 187 182 177 172 167 163 159 155 151
+history Altair Medicine 284 284 284 284 284 284 284 284 284 284
+history Altair Ore 70 74 78 82 88 93 100 108 110 110
+history Altair Water 32 32 32 32 32 32 32 32 32 32
+history Tau Electronics 567 567 567 567 567 567 567 567 567 567
+history Tau Food 11 11 11 11 11 11 11 11 11 11
+history Tau Fuel 126 126 126 126 126 126 126 126 126 126
+history Tau Luxuries 788 788 788 788 788 788 788 788 788 788
+history Tau Machinery 378 378 378 378 378 378 378 378 378 378
+history Tau Medicine 284 284 284 284 284 284 284 284 284 284
+history Tau Ore 110 110 110 110 110 110 110 110 110 110
+history Tau Water 11 11 11 11 11 11 11 10 10 10

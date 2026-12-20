@@ -1,0 +1,6 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+expression: "manifest(\"Wren\", &[])"
+---
+MANIFEST: Wren
+(empty hold)

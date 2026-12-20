@@ -1,0 +1,10 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+expression: "manifest(\"Kestrel\", &cargo())"
+---
+MANIFEST: Kestrel
+Item       Qty  Price  Total
+Water       40     12    480
+Machinery    3    310    930
+----------------------------
+TOTAL       43          1410

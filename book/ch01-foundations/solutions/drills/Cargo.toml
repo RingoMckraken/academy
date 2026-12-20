@@ -1,0 +1,10 @@
+# Solved Chapter 1 drills. Its library is `ch01_drills_solution`, and its
+# tests/ are copies of the exercise tests with that crate name swapped in.
+#   cargo test -p ch01-drills-solution
+[package]
+name = "ch01-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]

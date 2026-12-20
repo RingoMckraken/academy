@@ -1,0 +1,12 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+assertion_line: 87
+expression: "manifest(\"Osprey\", &items)"
+---
+MANIFEST: Osprey
+Item      Qty  Price  Total
+Medicine   12     95   1140
+Luxuries    1    780    780
+Food      250      6   1500
+---------------------------
+TOTAL     263          3420

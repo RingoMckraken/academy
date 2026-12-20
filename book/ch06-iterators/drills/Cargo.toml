@@ -1,0 +1,7 @@
+# Chapter 6 drills. Run one at a time:
+#   cargo test -p ch06-drills --test d01_adapters
+[package]
+name = "ch06-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false

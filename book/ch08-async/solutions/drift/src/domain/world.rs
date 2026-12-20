@@ -1,0 +1,494 @@
+use std::collections::{BTreeMap, BTreeSet, HashMap};
+
+use super::{
+    CargoError, Commodity, Credits, DepartError, FixedPricing, Location, Player, PricingModel,
+    Quote, Ship, ShipId, StarSystem, StockError, SystemId, WalletError,
+};
+use crate::ring_buffer::RingBuffer;
+
+/// How many ticks of price history each market keeps.
+pub const PRICE_HISTORY_LEN: usize = 32;
+
+/// Recent buy prices for one commodity at one market, oldest first.
+pub type PriceHistory = RingBuffer<Credits, PRICE_HISTORY_LEN>;
+
+/// A profitable trade: buy here, sell at `to`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TradeIdea {
+    pub commodity: Commodity,
+    pub to: SystemId,
+    /// What one unit costs here.
+    pub buy: Credits,
+    /// What one unit sells for at `to`.
+    pub sell: Credits,
+    /// `sell - buy`, always positive.
+    pub profit_per_unit: Credits,
+}
+
+// `#[from]` generates `impl From<CargoError> for TransferError`, so `?` on a
+// `Result<_, CargoError>` converts automatically inside a function returning
+// `Result<_, TransferError>`.
+//
+// `#[error(transparent)]` forwards both `Display` and `source()` to the inner
+// error. Use it when the wrapper adds no information of its own. Here the
+// variant only says "this came from the hold", and the inner message already
+// makes that clear.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum TransferError {
+    #[error("no ship {0}")]
+    UnknownShip(ShipId),
+    #[error("{0} is not docked")]
+    NotDocked(ShipId),
+    #[error("no system {0}")]
+    UnknownSystem(SystemId),
+    #[error(transparent)]
+    Cargo(#[from] CargoError),
+    #[error(transparent)]
+    Stock(#[from] StockError),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum TravelError {
+    #[error("no ship {0}")]
+    UnknownShip(ShipId),
+    #[error("no system {0}")]
+    UnknownSystem(SystemId),
+    #[error(transparent)]
+    Depart(#[from] DepartError),
+}
+
+/// Why a buy or sell failed. Callers can match on the two halves of a trade:
+/// the goods (`Transfer`) and the money (`Wallet`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+pub enum TradeError {
+    #[error(transparent)]
+    Transfer(#[from] TransferError),
+    #[error(transparent)]
+    Wallet(#[from] WalletError),
+    /// Price times quantity doesn't fit in a `u64`.
+    #[error("that trade is too large to price")]
+    PriceOverflow,
+}
+
+/// The whole game state. `World` *owns* every system and ship. Everyone
+/// else borrows from it.
+///
+/// Systems and ships live in `BTreeMap`s keyed by id. Lookup by id is the
+/// operation everything else is built on, and a map makes it O(log n)
+/// instead of a linear scan. It also makes duplicate ids impossible, and
+/// iteration comes out in id order, which keeps the UI and tests
+/// deterministic. (A `HashMap` would be O(1) on average, but iterates in a
+/// random order.) The chapter README weighs this against the Vec it replaces.
+///
+/// `pricing` is a trait object, chosen in Chapter 5.
+#[derive(Debug)]
+pub struct World {
+    systems: BTreeMap<SystemId, StarSystem>,
+    ships: BTreeMap<ShipId, Ship>,
+    player: Player,
+    pricing: Box<dyn PricingModel>,
+    /// Keyed by a tuple: any `Hash + Eq` type can be a key, and a tuple of
+    /// them is too. Nothing here needs ordering, so HashMap is fine.
+    price_history: HashMap<(SystemId, Commodity), PriceHistory>,
+    /// Two-way jump lanes, each stored once as `(lower id, higher id)`.
+    lanes: BTreeSet<(SystemId, SystemId)>,
+    tick: u64,
+}
+
+// `#[derive(Default)]` doesn't work: `Box<dyn PricingModel>` has no
+// default (which model would it pick?). So we say.
+impl Default for World {
+    fn default() -> World {
+        World {
+            systems: BTreeMap::new(),
+            ships: BTreeMap::new(),
+            player: Player::default(),
+            pricing: Box::new(FixedPricing),
+            price_history: HashMap::new(),
+            lanes: BTreeSet::new(),
+            tick: 0,
+        }
+    }
+}
+
+impl World {
+    pub fn new() -> World {
+        World::default()
+    }
+
+    /// Takes ownership: the caller hands the system over to the world. A
+    /// system with the same id *replaces* the old one.
+    pub fn add_system(&mut self, system: StarSystem) {
+        self.systems.insert(system.id, system);
+    }
+
+    pub fn add_ship(&mut self, ship: Ship) {
+        self.ships.insert(ship.id, ship);
+    }
+
+    /// Every system, in id order. Returning `impl Iterator` instead of
+    /// `&BTreeMap` hides the storage: callers can loop, count and collect,
+    /// but they can't depend on it being a map. When the storage changed
+    /// from a Vec to a map, code that only looped over `systems()` or
+    /// called `.len()` didn't change at all.
+    pub fn systems(&self) -> impl ExactSizeIterator<Item = &StarSystem> {
+        self.systems.values()
+    }
+
+    pub fn ships(&self) -> impl ExactSizeIterator<Item = &Ship> {
+        self.ships.values()
+    }
+
+    pub fn system(&self, id: SystemId) -> Option<&StarSystem> {
+        self.systems.get(&id)
+    }
+
+    pub fn system_mut(&mut self, id: SystemId) -> Option<&mut StarSystem> {
+        self.systems.get_mut(&id)
+    }
+
+    /// Case-insensitive, whitespace-trimmed name lookup. Still a linear
+    /// search: the map is keyed by id, not name. (A second index,
+    /// `HashMap<String, SystemId>`, would fix that if it ever mattered.)
+    pub fn system_by_name(&self, name: &str) -> Option<&StarSystem> {
+        let name = name.trim();
+        self.systems().find(|s| s.name.eq_ignore_ascii_case(name))
+    }
+
+    /// Mutable access to every system, e.g. to adjust starting stock.
+    pub fn systems_mut(&mut self) -> impl ExactSizeIterator<Item = &mut StarSystem> {
+        self.systems.values_mut()
+    }
+
+    /// Connect two systems with a two-way lane. Returns `false`, and
+    /// changes nothing, if either system is unknown, they're the same
+    /// system, or the lane already exists.
+    pub fn add_lane(&mut self, a: SystemId, b: SystemId) -> bool {
+        if a == b || !self.systems.contains_key(&a) || !self.systems.contains_key(&b) {
+            return false;
+        }
+        self.lanes.insert((a.min(b), a.max(b)))
+    }
+
+    /// Every lane once, as `(lower id, higher id)`, in order.
+    pub fn lanes(&self) -> impl ExactSizeIterator<Item = (SystemId, SystemId)> {
+        self.lanes.iter().copied()
+    }
+
+    pub fn has_lane(&self, a: SystemId, b: SystemId) -> bool {
+        self.lanes.contains(&(a.min(b), a.max(b)))
+    }
+
+    pub fn ship(&self, id: ShipId) -> Option<&Ship> {
+        self.ships.get(&id)
+    }
+
+    pub fn ship_mut(&mut self, id: ShipId) -> Option<&mut Ship> {
+        self.ships.get_mut(&id)
+    }
+
+    /// A Vec of *borrows*: no ship is copied. The returned references keep
+    /// `self` borrowed until the caller is done with them.
+    pub fn ships_docked_at(&self, system: SystemId) -> Vec<&Ship> {
+        self.ships()
+            .filter(|ship| ship.docked_at() == Some(system))
+            .collect()
+    }
+
+    pub fn player(&self) -> &Player {
+        &self.player
+    }
+
+    pub fn player_mut(&mut self) -> &mut Player {
+        &mut self.player
+    }
+
+    /// Replace the pricing model. `impl PricingModel + 'static`: any model
+    /// type, as long as it doesn't borrow anything short-lived, because the
+    /// world will keep it for as long as the world lives.
+    pub fn set_pricing(&mut self, pricing: impl PricingModel + 'static) {
+        self.pricing = Box::new(pricing);
+    }
+
+    /// The current model, as a borrowed trait object.
+    pub fn pricing(&self) -> &dyn PricingModel {
+        self.pricing.as_ref()
+    }
+
+    /// Prices for `commodity` at `system`, or `None` for an unknown system.
+    pub fn quote(&self, system: SystemId, commodity: Commodity) -> Option<Quote> {
+        let system = self.system(system)?;
+        Some(self.pricing.quote(commodity, system))
+    }
+
+    pub fn current_tick(&self) -> u64 {
+        self.tick
+    }
+
+    /// Set the clock, e.g. when restoring a saved game.
+    pub fn set_tick(&mut self, tick: u64) {
+        self.tick = tick;
+    }
+
+    /// One tick of game time: ships move, every economy produces and then
+    /// consumes, and every market's prices are recorded.
+    pub fn advance(&mut self) {
+        for ship in self.ships.values_mut() {
+            ship.tick();
+        }
+        for system in self.systems.values_mut() {
+            let market = &mut system.market;
+            for &(commodity, amount) in system.economy.produces() {
+                market.add_stock(commodity, amount);
+            }
+            for &(commodity, amount) in system.economy.consumes() {
+                // Consume what's there, up to the rate. `min` makes the
+                // removal infallible, so `expect` documents why.
+                let taken = amount.min(market.stock_of(commodity));
+                market
+                    .remove_stock(commodity, taken)
+                    .expect("never more than the stock");
+            }
+        }
+        self.record_prices();
+        self.tick += 1;
+    }
+
+    /// Push the current buy price of everything, everywhere, into history.
+    ///
+    /// Two fields are used at once here: `self.systems` and `self.pricing`
+    /// are read while `self.price_history` is written. That's fine because
+    /// they're disjoint fields (Chapter 2). A `self.quote(..)` call inside
+    /// the loop would borrow all of `self` and conflict with the `entry`.
+    fn record_prices(&mut self) {
+        for system in self.systems.values() {
+            for commodity in Commodity::ALL {
+                let price = self.pricing.quote(commodity, system).buy;
+                self.price_history
+                    .entry((system.id, commodity))
+                    .or_default()
+                    .push(price);
+            }
+        }
+    }
+
+    /// Append one price to a history, e.g. when restoring a saved game.
+    /// Ignored for unknown systems, so history can't exist without its system.
+    pub fn record_price(&mut self, system: SystemId, commodity: Commodity, price: Credits) {
+        if self.systems.contains_key(&system) {
+            self.price_history
+                .entry((system, commodity))
+                .or_default()
+                .push(price);
+        }
+    }
+
+    /// Recorded buy prices for `commodity` at `system`, oldest first.
+    /// `None` until the first `advance`, or for an unknown system.
+    pub fn price_history(&self, system: SystemId, commodity: Commodity) -> Option<&PriceHistory> {
+        self.price_history.get(&(system, commodity))
+    }
+
+    /// Profitable trades from `from`: everything in stock there that sells
+    /// for more somewhere else. Best profit first. Ties go to commodity
+    /// order, then destination id. Empty for an unknown system.
+    pub fn trade_ideas(&self, from: SystemId) -> Vec<TradeIdea> {
+        let Some(here) = self.system(from) else {
+            return Vec::new();
+        };
+        let mut ideas: Vec<TradeIdea> = Commodity::ALL
+            .into_iter()
+            .filter(|&c| here.market.stock_of(c) > 0)
+            // For each commodity, every *other* system: a nested loop, flattened.
+            .flat_map(|commodity| {
+                let buy = self.pricing.quote(commodity, here).buy;
+                self.systems()
+                    .filter(move |there| there.id != from)
+                    .filter_map(move |there| {
+                        let sell = self.pricing.quote(commodity, there).sell;
+                        // checked_sub is None when sell <= buy: no profit, no idea.
+                        let profit = sell.checked_sub(buy).filter(|p| *p > Credits::ZERO)?;
+                        Some(TradeIdea {
+                            commodity,
+                            to: there.id,
+                            buy,
+                            sell,
+                            profit_per_unit: profit,
+                        })
+                    })
+            })
+            .collect();
+        // sort_by_key with a tuple: profit descending (Reverse), then the
+        // tie-breakers ascending. The sort is stable, so equal keys keep their order.
+        ideas.sort_by_key(|idea| {
+            (
+                std::cmp::Reverse(idea.profit_per_unit),
+                idea.commodity,
+                idea.to,
+            )
+        });
+        ideas
+    }
+
+    /// Send a docked ship to another system. The trip takes
+    /// `ceil(distance / speed)` ticks (at least 1). Returns the tick count.
+    ///
+    /// Check order: the ship exists, the destination exists, the ship's current
+    /// system exists, and then `Ship::depart`'s own rules apply.
+    pub fn send_ship(&mut self, ship_id: ShipId, to: SystemId) -> Result<u32, TravelError> {
+        // Immutable lookups first. They end before the mutable borrow below.
+        let ship = self
+            .ship(ship_id)
+            .ok_or(TravelError::UnknownShip(ship_id))?;
+        let speed = ship.class.speed();
+        let location = ship.location;
+        let destination = self
+            .system(to)
+            .ok_or(TravelError::UnknownSystem(to))?
+            .position;
+
+        let from = match location {
+            Location::Docked(at) => at,
+            Location::InTransit { .. } => return Err(DepartError::NotDocked.into()),
+        };
+        let origin = self
+            .system(from)
+            .ok_or(TravelError::UnknownSystem(from))?
+            .position;
+
+        let ticks = ((origin.distance_to(destination) / f64::from(speed)).ceil() as u32).max(1);
+        self.ship_mut(ship_id)
+            .expect("looked up above")
+            .depart(to, ticks)?; // DepartError -> TravelError via From
+        Ok(ticks)
+    }
+
+    /// Move goods from the market of the system the ship is docked at into
+    /// its hold. All or nothing: on error, neither side has changed.
+    pub fn load_from_market(
+        &mut self,
+        ship_id: ShipId,
+        commodity: Commodity,
+        quantity: u32,
+    ) -> Result<(), TransferError> {
+        // THE lesson of this milestone: we need `&mut Ship` and
+        // `&mut StarSystem` at the same time. `self.ship_mut(..)` followed by
+        // `self.system_mut(..)` is E0499, because each method borrows all of
+        // `self`. Reaching into the two *fields* directly gives two disjoint
+        // borrows, which the compiler accepts.
+        let (ship, system) = Self::docked_pair(&mut self.ships, &mut self.systems, ship_id)?;
+
+        // Validate everything that can fail *before* mutating anything.
+        // Order: stock check (can't fail later), then the hold (validates and
+        // mutates in one call: if it fails, nothing changed), then the market
+        // (can no longer fail).
+        let available = system.market.stock_of(commodity);
+        if quantity > available {
+            return Err(StockError {
+                requested: quantity,
+                available,
+            }
+            .into());
+        }
+        // `?` converts CargoError and StockError into TransferError via the
+        // `#[from]` impls. Compare with Chapter 2's `.map_err(TransferError::Cargo)`.
+        ship.cargo.load(commodity, quantity)?;
+        system.market.remove_stock(commodity, quantity)?;
+        Ok(())
+    }
+
+    /// The reverse: hold -> market. Markets have no capacity limit, so only
+    /// the hold can refuse.
+    pub fn unload_to_market(
+        &mut self,
+        ship_id: ShipId,
+        commodity: Commodity,
+        quantity: u32,
+    ) -> Result<(), TransferError> {
+        let (ship, system) = Self::docked_pair(&mut self.ships, &mut self.systems, ship_id)?;
+        ship.cargo.unload(commodity, quantity)?;
+        system.market.add_stock(commodity, quantity);
+        Ok(())
+    }
+
+    /// Buy goods at the current quote: the market's stock goes into the
+    /// ship's hold, and the player pays. Returns the total cost.
+    ///
+    /// All or nothing. Every check that can fail runs before anything changes:
+    /// the ship and its market, the price, the funds, then the transfer (which
+    /// is itself all or nothing), and finally the payment, which can no longer fail.
+    pub fn buy(
+        &mut self,
+        ship_id: ShipId,
+        commodity: Commodity,
+        quantity: u32,
+    ) -> Result<Credits, TradeError> {
+        let cost = self
+            .trade_quote(ship_id, commodity)?
+            .buy
+            .checked_mul(quantity)
+            .ok_or(TradeError::PriceOverflow)?;
+        self.player.check_can_spend(cost)?;
+        self.load_from_market(ship_id, commodity, quantity)?;
+        self.player
+            .spend(cost)
+            .expect("funds were checked before the transfer");
+        Ok(cost)
+    }
+
+    /// Sell goods at the current quote: hold -> market, and the player is
+    /// paid. Returns the revenue. All or nothing, like `buy`.
+    pub fn sell(
+        &mut self,
+        ship_id: ShipId,
+        commodity: Commodity,
+        quantity: u32,
+    ) -> Result<Credits, TradeError> {
+        let revenue = self
+            .trade_quote(ship_id, commodity)?
+            .sell
+            .checked_mul(quantity)
+            .ok_or(TradeError::PriceOverflow)?;
+        self.player.check_can_earn(revenue)?;
+        self.unload_to_market(ship_id, commodity, quantity)?;
+        self.player
+            .earn(revenue)
+            .expect("balance was checked before the transfer");
+        Ok(revenue)
+    }
+
+    /// The quote at the market where `ship_id` is docked. Read-only, so it
+    /// runs before any mutation.
+    fn trade_quote(&self, ship_id: ShipId, commodity: Commodity) -> Result<Quote, TransferError> {
+        let ship = self
+            .ship(ship_id)
+            .ok_or(TransferError::UnknownShip(ship_id))?;
+        let at = ship.docked_at().ok_or(TransferError::NotDocked(ship_id))?;
+        let system = self.system(at).ok_or(TransferError::UnknownSystem(at))?;
+        Ok(self.pricing.quote(commodity, system))
+    }
+
+    /// Find a ship and the system it's docked at, mutably, at the same time.
+    ///
+    /// An associated function (no `self`) that takes the two fields
+    /// separately, so the borrows are disjoint by construction. This is one
+    /// of the standard ways around "methods borrow all of self".
+    ///
+    /// The lifetime `'a` says both returned references borrow from the
+    /// inputs. Lifetimes are Chapter 7: here the compiler needs it spelled
+    /// out because there are two reference inputs.
+    fn docked_pair<'a>(
+        ships: &'a mut BTreeMap<ShipId, Ship>,
+        systems: &'a mut BTreeMap<SystemId, StarSystem>,
+        ship_id: ShipId,
+    ) -> Result<(&'a mut Ship, &'a mut StarSystem), TransferError> {
+        let ship = ships
+            .get_mut(&ship_id)
+            .ok_or(TransferError::UnknownShip(ship_id))?;
+        let at = ship.docked_at().ok_or(TransferError::NotDocked(ship_id))?;
+        let system = systems
+            .get_mut(&at)
+            .ok_or(TransferError::UnknownSystem(at))?;
+        Ok((ship, system))
+    }
+}

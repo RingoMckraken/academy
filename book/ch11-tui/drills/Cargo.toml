@@ -1,0 +1,11 @@
+# Chapter 11 drills. Run one at a time:
+#   cargo test -p ch11-drills --test d01_layout
+[package]
+name = "ch11-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ratatui.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

@@ -1,0 +1,12 @@
+# Solved Chapter 8 drills: cargo test -p ch08-drills-solution
+[package]
+name = "ch08-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+futures.workspace = true
+libsql.workspace = true
+thiserror.workspace = true

@@ -1,2 +1,18 @@
 target/
 .idea/
+
+# macOS
+.DS_Store
+
+# Drift's runtime files (Chapters 4, 8 and 14).
+# drift.db-* covers SQLite's -wal / -shm side files, if they appear;
+# *.db covers other saves, e.g. from --save copy.db.
+drift.db
+drift.db-*
+drift.log
+*.db
+
+# insta snapshots waiting for review (Chapter 12): accept or reject them,
+# don't commit them.
+*.snap.new
+*.pending-snap

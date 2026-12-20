@@ -1,0 +1,10 @@
+# Solved Chapter 4 drills: cargo test -p ch04-drills-solution
+[package]
+name = "ch04-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+thiserror.workspace = true
+anyhow.workspace = true

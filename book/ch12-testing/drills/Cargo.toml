@@ -1,0 +1,22 @@
+# Chapter 12 drills. Run one at a time:
+#   cargo test -p ch12-drills --test d02_fakes
+# Drill 1 is doc tests:      cargo test -p ch12-drills --doc
+# Drill 5 has a benchmark:   cargo bench -p ch12-drills
+[package]
+name = "ch12-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# A normal dependency, not a dev one: drill 3's strategies live in the
+# library, where the tests can import them.
+[dependencies]
+proptest.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+criterion.workspace = true
+
+[[bench]]
+name = "d05_lookup"
+harness = false

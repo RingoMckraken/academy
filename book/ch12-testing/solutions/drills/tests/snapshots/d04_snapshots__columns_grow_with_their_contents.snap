@@ -1,0 +1,10 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+expression: "manifest(\"Heron\", &items)"
+---
+MANIFEST: Heron
+Item                   Qty  Price   Total
+Rare Earth Magnets       2  12500   25000
+Ice                 100000      1  100000
+-----------------------------------------
+TOTAL               100002         125000

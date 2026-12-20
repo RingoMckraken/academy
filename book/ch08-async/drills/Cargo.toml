@@ -1,0 +1,13 @@
+# Chapter 8 drills. Run one at a time:
+#   cargo test -p ch08-drills --test d01_futures
+[package]
+name = "ch08-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+futures.workspace = true
+libsql.workspace = true
+thiserror.workspace = true

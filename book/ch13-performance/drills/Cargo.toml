@@ -1,0 +1,17 @@
+# Chapter 13 drills. Run one at a time:
+#   cargo test -p ch13-drills --test d01_macros
+# Drill 3 has a benchmark:   cargo bench -p ch13-drills
+[package]
+name = "ch13-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+criterion.workspace = true
+
+# `harness = false`: criterion brings its own `main`. Without it, the
+# bench builds, runs nothing, and reports success.
+[[bench]]
+name = "d03_layout"
+harness = false

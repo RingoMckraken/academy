@@ -1,0 +1,12 @@
+# Reference Drift as of the end of Chapter 1. Its library is called
+# `drift_ref_ch01` so it never clashes with your `drift` crate.
+# The acceptance tests run against it from the milestone crate:
+#   cargo test -p ch01-milestone
+#   cargo run  -p drift-ref-ch01
+[package]
+name = "drift-ref-ch01"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]

@@ -1,0 +1,10 @@
+# Solved Chapter 11 drills: cargo test -p ch11-drills-solution
+[package]
+name = "ch11-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ratatui.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

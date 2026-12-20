@@ -1,0 +1,6 @@
+# Solved Chapter 7 drills: cargo test -p ch07-drills-solution
+[package]
+name = "ch07-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false

@@ -1,0 +1,21 @@
+# Chapter 14 drills, solved. Run one at a time:
+#   cargo test -p ch14-drills-solution --test d01_serde
+# Drill 4 behaves differently with its feature turned on:
+#   cargo test -p ch14-drills-solution --test d04_features --features metric
+[package]
+name = "ch14-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+clap.workspace = true
+
+# A feature is a named switch, off unless asked for. It can turn on code
+# (`#[cfg(feature = "metric")]`) and optional dependencies. This one
+# only switches code.
+[features]
+metric = []

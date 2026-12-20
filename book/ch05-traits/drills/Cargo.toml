@@ -1,0 +1,7 @@
+# Chapter 5 drills. Run one at a time:
+#   cargo test -p ch05-drills --test d01_traits
+[package]
+name = "ch05-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false

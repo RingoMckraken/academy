@@ -1,0 +1,14 @@
+# Runs this chapter's acceptance tests (tests/*.rs) against the reference
+# Drift, so you can see them pass before you write your own:
+#   cargo test -p ch05-milestone
+# For your own Drift, copy tests/*.rs into the repo's tests/ directory.
+[package]
+name = "ch05-milestone"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dev-dependencies]
+# The tests say `use drift::...`. Here `drift` is the reference crate, renamed.
+drift = { package = "drift-ref-ch05", path = "../solutions/drift" }
+ratatui.workspace = true

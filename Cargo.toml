@@ -1,0 +1,103 @@
+[package]
+name = "academy"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+
+# ---------------------------------------------------------------------------
+# Workspace. Plain `cargo run` / `cargo test` at the root only touch the root
+# package (your game). Everything in book/ is opt-in with -p:
+#
+#   cargo test -p ch01-drills --test d01_units   # a drill (your exercises)
+#   cargo test -p ch01-milestone                 # acceptance tests vs. the reference Drift
+#   cargo test -p ch01-drills-solution           # solved drills
+#   cargo run  -p drift-ref-ch02                 # reference Drift snapshot
+#
+# Every crate in book/ is listed here so the IDE can analyze every file.
+# Each file belongs to exactly one crate, and every library name is unique.
+# ---------------------------------------------------------------------------
+[workspace]
+members = [
+    "book/ch01-foundations/drills",
+    "book/ch01-foundations/milestone",
+    "book/ch01-foundations/solutions/drills",
+    "book/ch01-foundations/solutions/drift",
+    "book/ch02-ownership/drills",
+    "book/ch02-ownership/milestone",
+    "book/ch02-ownership/solutions/drills",
+    "book/ch02-ownership/solutions/drift",
+    "book/ch03-patterns/drills",
+    "book/ch03-patterns/milestone",
+    "book/ch03-patterns/solutions/drills",
+    "book/ch03-patterns/solutions/drift",
+    "book/ch04-errors/drills",
+    "book/ch04-errors/milestone",
+    "book/ch04-errors/solutions/drills",
+    "book/ch04-errors/solutions/drift",
+    "book/ch05-traits/drills",
+    "book/ch05-traits/milestone",
+    "book/ch05-traits/solutions/drills",
+    "book/ch05-traits/solutions/drift",
+    "book/ch06-iterators/drills",
+    "book/ch06-iterators/milestone",
+    "book/ch06-iterators/solutions/drills",
+    "book/ch06-iterators/solutions/drift",
+    "book/ch07-lifetimes/drills",
+    "book/ch07-lifetimes/milestone",
+    "book/ch07-lifetimes/solutions/drills",
+    "book/ch07-lifetimes/solutions/drift",
+    "book/ch08-async/drills",
+    "book/ch08-async/milestone",
+    "book/ch08-async/solutions/drills",
+    "book/ch08-async/solutions/drift",
+    "book/ch09-smart-pointers/drills",
+    "book/ch09-smart-pointers/milestone",
+    "book/ch09-smart-pointers/solutions/drills",
+    "book/ch09-smart-pointers/solutions/drift",
+    "book/ch10-concurrency/drills",
+    "book/ch10-concurrency/milestone",
+    "book/ch10-concurrency/solutions/drills",
+    "book/ch10-concurrency/solutions/drift",
+    "book/ch11-tui/drills",
+    "book/ch11-tui/milestone",
+    "book/ch11-tui/solutions/drills",
+    "book/ch11-tui/solutions/drift",
+    "book/ch12-testing/drills",
+    "book/ch12-testing/milestone",
+    "book/ch12-testing/solutions/drills",
+    "book/ch12-testing/solutions/drift",
+    "book/ch13-performance/drills",
+    "book/ch13-performance/milestone",
+    "book/ch13-performance/solutions/drills",
+    "book/ch13-performance/solutions/drift",
+    "book/ch14-extra-mile/drills",
+    "book/ch14-extra-mile/milestone",
+    "book/ch14-extra-mile/solutions/drills",
+    "book/ch14-extra-mile/solutions/drift",
+]
+
+# Versions shared by every crate in the workspace (book crates use
+# `ratatui.workspace = true`). Your own package can do the same, or just
+# `cargo add ratatui@0.30`. Either way there's one Cargo.lock, so everything
+# uses the same version.
+[workspace.dependencies]
+ratatui = "0.30"
+# Chapter 8. libsql's default features include a network client for
+# Turso; `core` alone is the embedded database, which is all Drift uses.
+libsql = { version = "0.10", default-features = false, features = ["core"] }
+tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time", "sync"] }
+futures = "0.3"
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+# Chapter 14: file formats and the command line.
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+clap = { version = "4", features = ["derive", "env"] }
+# Chapter 12: test-only tools.
+proptest = "1"
+insta = "1"
+criterion = "0.8"

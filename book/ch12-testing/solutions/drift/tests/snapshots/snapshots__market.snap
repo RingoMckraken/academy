@@ -1,0 +1,34 @@
+---
+source: book/ch12-testing/solutions/drift/tests/snapshots.rs
+expression: screen(&app)
+---
+ F2 Bridge │ F3 Map │ F4 Market │ F5 Fleet                                 tick 2 · paused · 940 cr
+┌ Market · Vega (arriving) ────────────────────────────────────────────────────────────────────────┐
+│  Commodity   Stock  Buy    Sell   Held  Trend                                                    │
+│▶ Food        0      63     57     0     ▅▅                                                       │
+│  Water       0      32     29     10    ▅▅                                                       │
+│  Ore         0      110    100    0     ▅▅                                                       │
+│  Fuel        0      126    114    0     ▅▅                                                       │
+│  Machinery   0      378    342    0     ▅▅                                                       │
+│  Electronics 94     197    178    0     █▁                                                       │
+│  Medicine    36     165    149    0     █▁                                                       │
+│  Luxuries    2      757    685    0     █▁                                                       │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+│                                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+ enter run command · tab use the screen · up history · f1 all keys
+┌ Log (PgUp/PgDn to scroll) ───────────────────────────────────────────────────────────────────────┐
+│Bought 10 Water for 60 cr                                                                         │
+│> go vega                                                                                         │
+│Departing for Vega: 5 ticks                                                                       │
+│> wait 2                                                                                          │
+│Tick 2                                                                                            │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌ Command · Tab: screen · F1: help ────────────────────────────────────────────────────────────────┐
+│>                                                                                                 │
+└──────────────────────────────────────────────────────────────────────────────────────────────────┘

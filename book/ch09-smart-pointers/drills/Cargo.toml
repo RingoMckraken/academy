@@ -1,0 +1,7 @@
+# Chapter 9 drills. Run one at a time:
+#   cargo test -p ch09-drills --test d01_box
+[package]
+name = "ch09-drills"
+version = "0.1.0"
+edition = "2024"
+publish = false

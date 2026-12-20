@@ -1,0 +1,16 @@
+---
+source: book/ch12-testing/solutions/drills/tests/d04_snapshots.rs
+expression: cargo()
+---
+[
+    Item {
+        name: "Water",
+        quantity: 40,
+        unit_price: 12,
+    },
+    Item {
+        name: "Machinery",
+        quantity: 3,
+        unit_price: 310,
+    },
+]

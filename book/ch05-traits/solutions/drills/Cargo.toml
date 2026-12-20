@@ -1,0 +1,6 @@
+# Solved Chapter 5 drills: cargo test -p ch05-drills-solution
+[package]
+name = "ch05-drills-solution"
+version = "0.1.0"
+edition = "2024"
+publish = false
