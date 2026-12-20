@@ -16,3 +16,6 @@ drift.log
 # don't commit them.
 *.snap.new
 *.pending-snap
+
+# Instructions for AI coding agents: the owner's own, not part of the template.
+AGENTS.md
